@@ -1,60 +1,317 @@
-# Diagrama de clases por capas (PlantUML)
+# Diagrama de clases por capas (PlantUML) - Completo
 
-Este diagrama representa la arquitectura completa del proyecto en capas: controller, dto, service, repository y model.
+Este diagrama representa la arquitectura completa del proyecto en capas (`controller`, `dto`, `service`, `repository`, `model`) incluyendo atributos y métodos relevantes.  
+En `model` se muestran explícitamente los getters y setters.
 
 ```plantuml
 @startuml
 skinparam classAttributeIconSize 0
+hide empty members
 
 package "controller" {
-  class AdministrativoController
-  class EstudianteController
-  class ProfesorController
-  class ApiExceptionHandler
+  class AdministrativoController {
+    - administrativoService: AdministrativoService
+    + AdministrativoController(administrativoService: AdministrativoService)
+    + login(request: AdministrativoLoginRequestDto): ResponseEntity<ApiResponseDto>
+    + aprobarSolicitud(request: AprobacionRequestDto): ResponseEntity<ApiResponseDto>
+    + enviarNotificacion(request: AdministrativoNotificacionRequestDto): ResponseEntity<ApiResponseDto>
+  }
+
+  class EstudianteController {
+    - estudianteService: EstudianteService
+    + EstudianteController(estudianteService: EstudianteService)
+    + login(request: EstudianteLoginRequestDto): ResponseEntity<ApiResponseDto>
+    + enviarNotificacion(request: EstudianteNotificacionRequestDto): ResponseEntity<ApiResponseDto>
+  }
+
+  class ProfesorController {
+    - profesorService: ProfesorService
+    + ProfesorController(profesorService: ProfesorService)
+    + login(request: ProfesorLoginRequestDto): ResponseEntity<ApiResponseDto>
+    + enviarNotificacion(request: ProfesorNotificacionRequestDto): ResponseEntity<ApiResponseDto>
+    + evaluar(request: EvaluacionRequestDto): ResponseEntity<ApiResponseDto>
+  }
+
+  class ApiExceptionHandler {
+    + handleValidation(ex: IllegalArgumentException): ResponseEntity<ApiResponseDto>
+    + handleInfra(ex: Exception): ResponseEntity<ApiResponseDto>
+    - obtenerMensajeRaiz(throwable: Throwable): String
+  }
 }
 
 package "dto" {
-  class ApiResponseDto
-  class AdministrativoLoginRequestDto
-  class AdministrativoNotificacionRequestDto
-  class AprobacionRequestDto
-  class EstudianteLoginRequestDto
-  class EstudianteNotificacionRequestDto
-  class ProfesorLoginRequestDto
-  class ProfesorNotificacionRequestDto
-  class EvaluacionRequestDto
+  class ApiResponseDto <<record>> {
+    + operacion: String
+    + mensaje: String
+    + fecha: LocalDateTime
+    + operacion(): String
+    + mensaje(): String
+    + fecha(): LocalDateTime
+  }
+
+  class AdministrativoLoginRequestDto <<record>> {
+    + nombre: String
+    + correo: String
+    + area: String
+    + usuario: String
+    + password: String
+    + nombre(): String
+    + correo(): String
+    + area(): String
+    + usuario(): String
+    + password(): String
+  }
+
+  class AdministrativoNotificacionRequestDto <<record>> {
+    + nombre: String
+    + correo: String
+    + area: String
+    + correoDestino: String
+    + asunto: String
+    + mensaje: String
+    + nombre(): String
+    + correo(): String
+    + area(): String
+    + correoDestino(): String
+    + asunto(): String
+    + mensaje(): String
+  }
+
+  class AprobacionRequestDto <<record>> {
+    + nombre: String
+    + correo: String
+    + area: String
+    + codigoSolicitud: String
+    + correoDestino: String
+    + nombre(): String
+    + correo(): String
+    + area(): String
+    + codigoSolicitud(): String
+    + correoDestino(): String
+  }
+
+  class EstudianteLoginRequestDto <<record>> {
+    + nombre: String
+    + correo: String
+    + codigo: String
+    + usuario: String
+    + password: String
+    + nombre(): String
+    + correo(): String
+    + codigo(): String
+    + usuario(): String
+    + password(): String
+  }
+
+  class EstudianteNotificacionRequestDto <<record>> {
+    + nombre: String
+    + correo: String
+    + codigo: String
+    + correoDestino: String
+    + asunto: String
+    + mensaje: String
+    + nombre(): String
+    + correo(): String
+    + codigo(): String
+    + correoDestino(): String
+    + asunto(): String
+    + mensaje(): String
+  }
+
+  class ProfesorLoginRequestDto <<record>> {
+    + nombre: String
+    + correo: String
+    + especialidad: String
+    + usuario: String
+    + password: String
+    + nombre(): String
+    + correo(): String
+    + especialidad(): String
+    + usuario(): String
+    + password(): String
+  }
+
+  class ProfesorNotificacionRequestDto <<record>> {
+    + nombre: String
+    + correo: String
+    + especialidad: String
+    + correoDestino: String
+    + asunto: String
+    + mensaje: String
+    + nombre(): String
+    + correo(): String
+    + especialidad(): String
+    + correoDestino(): String
+    + asunto(): String
+    + mensaje(): String
+  }
+
+  class EvaluacionRequestDto <<record>> {
+    + profesorNombre: String
+    + profesorCorreo: String
+    + especialidad: String
+    + estudianteNombre: String
+    + estudianteCorreo: String
+    + codigoEstudiante: String
+    + nota: double
+    + profesorNombre(): String
+    + profesorCorreo(): String
+    + especialidad(): String
+    + estudianteNombre(): String
+    + estudianteCorreo(): String
+    + codigoEstudiante(): String
+    + nota(): double
+  }
 }
 
 package "service" {
-  class AdministrativoService
-  class EstudianteService
-  class ProfesorService
-  class CorreoService
+  class AdministrativoService {
+    - correoService: CorreoService
+    - administrativoOperacionRepository: AdministrativoOperacionRepository
+    + AdministrativoService(correoService: CorreoService, administrativoOperacionRepository: AdministrativoOperacionRepository)
+    + login(request: AdministrativoLoginRequestDto): ApiResponseDto
+    + aprobarSolicitud(request: AprobacionRequestDto): ApiResponseDto
+    + enviarNotificacion(request: AdministrativoNotificacionRequestDto): ApiResponseDto
+  }
+
+  class EstudianteService {
+    - correoService: CorreoService
+    - estudianteOperacionRepository: EstudianteOperacionRepository
+    + EstudianteService(correoService: CorreoService, estudianteOperacionRepository: EstudianteOperacionRepository)
+    + login(request: EstudianteLoginRequestDto): ApiResponseDto
+    + enviarNotificacion(request: EstudianteNotificacionRequestDto): ApiResponseDto
+  }
+
+  class ProfesorService {
+    - correoService: CorreoService
+    - profesorOperacionRepository: ProfesorOperacionRepository
+    + ProfesorService(correoService: CorreoService, profesorOperacionRepository: ProfesorOperacionRepository)
+    + login(request: ProfesorLoginRequestDto): ApiResponseDto
+    + enviarNotificacion(request: ProfesorNotificacionRequestDto): ApiResponseDto
+    + evaluar(request: EvaluacionRequestDto): ApiResponseDto
+  }
+
+  class CorreoService {
+    - correoRegistroRepository: CorreoRegistroRepository
+    - simulacionBloqueada: boolean
+    + CorreoService(correoRegistroRepository: CorreoRegistroRepository, simulacionBloqueada: boolean)
+    + enviarCorreo(destino: String, asunto: String, mensaje: String): void
+  }
 }
 
 package "repository" {
-  interface AdministrativoOperacionRepository
-  interface EstudianteOperacionRepository
-  interface ProfesorOperacionRepository
-  interface CorreoRegistroRepository
+  interface AdministrativoOperacionRepository {
+    + guardarLogin(administrativo: Administrativo, usuario: String): void
+    + guardarAprobacion(administrativo: Administrativo, codigoSolicitud: String, correoDestino: String): void
+    + guardarNotificacion(administrativo: Administrativo, correoDestino: String, asunto: String, mensaje: String): void
+  }
 
-  class PostgresAdministrativoOperacionRepository
-  class PostgresEstudianteOperacionRepository
-  class PostgresProfesorOperacionRepository
-  class PostgresCorreoRegistroRepository
-  class DatabaseSchemaInitializer
+  interface EstudianteOperacionRepository {
+    + guardarLogin(estudiante: Estudiante, usuario: String): void
+    + guardarNotificacion(estudiante: Estudiante, correoDestino: String, asunto: String, mensaje: String): void
+  }
+
+  interface ProfesorOperacionRepository {
+    + guardarLogin(profesor: Profesor, usuario: String): void
+    + guardarNotificacion(profesor: Profesor, correoDestino: String, asunto: String, mensaje: String): void
+    + guardarEvaluacion(profesor: Profesor, estudianteNombre: String, estudianteCorreo: String, codigoEstudiante: String, nota: double): void
+  }
+
+  interface CorreoRegistroRepository {
+    + guardarCorreo(destino: String, asunto: String, mensaje: String, simulado: boolean): void
+  }
+
+  class PostgresAdministrativoOperacionRepository {
+    - jdbcTemplate: JdbcTemplate
+    + PostgresAdministrativoOperacionRepository(jdbcTemplate: JdbcTemplate)
+    + guardarLogin(administrativo: Administrativo, usuario: String): void
+    + guardarAprobacion(administrativo: Administrativo, codigoSolicitud: String, correoDestino: String): void
+    + guardarNotificacion(administrativo: Administrativo, correoDestino: String, asunto: String, mensaje: String): void
+  }
+
+  class PostgresEstudianteOperacionRepository {
+    - jdbcTemplate: JdbcTemplate
+    + PostgresEstudianteOperacionRepository(jdbcTemplate: JdbcTemplate)
+    + guardarLogin(estudiante: Estudiante, usuario: String): void
+    + guardarNotificacion(estudiante: Estudiante, correoDestino: String, asunto: String, mensaje: String): void
+  }
+
+  class PostgresProfesorOperacionRepository {
+    - jdbcTemplate: JdbcTemplate
+    + PostgresProfesorOperacionRepository(jdbcTemplate: JdbcTemplate)
+    + guardarLogin(profesor: Profesor, usuario: String): void
+    + guardarNotificacion(profesor: Profesor, correoDestino: String, asunto: String, mensaje: String): void
+    + guardarEvaluacion(profesor: Profesor, estudianteNombre: String, estudianteCorreo: String, codigoEstudiante: String, nota: double): void
+  }
+
+  class PostgresCorreoRegistroRepository {
+    - jdbcTemplate: JdbcTemplate
+    + PostgresCorreoRegistroRepository(jdbcTemplate: JdbcTemplate)
+    + guardarCorreo(destino: String, asunto: String, mensaje: String, simulado: boolean): void
+  }
+
+  class DatabaseSchemaInitializer {
+    - jdbcTemplate: JdbcTemplate
+    + DatabaseSchemaInitializer(jdbcTemplate: JdbcTemplate)
+    + run(args: ApplicationArguments): void
+  }
 }
 
 package "model" {
-  interface Aprobador
-  interface Notificable
-  interface Autenticable
-  interface Evaluador
+  interface Aprobador {
+    + aprobarSolicitud(codigoSolicitud: String): void
+  }
 
-  abstract class Persona
-  class Administrativo
-  class Estudiante
-  class Profesor
+  interface Notificable {
+    + enviarNotificacion(mensaje: String): void
+  }
+
+  interface Autenticable {
+    + login(usuario: String, password: String): void
+  }
+
+  interface Evaluador {
+    + evaluar(estudiante: Estudiante, nota: double): void
+  }
+
+  abstract class Persona {
+    - nombre: String
+    - correo: String
+    + Persona(nombre: String, correo: String)
+    + getNombre(): String
+    + getCorreo(): String
+    + setNombre(nombre: String): void
+    + setCorreo(correo: String): void
+  }
+
+  class Administrativo {
+    - area: String
+    + Administrativo(nombre: String, correo: String, area: String)
+    + getArea(): String
+    + setArea(area: String): void
+    + aprobarSolicitud(codigoSolicitud: String): void
+    + enviarNotificacion(mensaje: String): void
+    + login(usuario: String, password: String): void
+  }
+
+  class Estudiante {
+    - codigo: String
+    + Estudiante(nombre: String, correo: String, codigo: String)
+    + getCodigo(): String
+    + setCodigo(codigo: String): void
+    + enviarNotificacion(mensaje: String): void
+    + login(usuario: String, password: String): void
+  }
+
+  class Profesor {
+    - especialidad: String
+    + Profesor(nombre: String, correo: String, especialidad: String)
+    + getEspecialidad(): String
+    + setEspecialidad(especialidad: String): void
+    + evaluar(estudiante: Estudiante, nota: double): void
+    + login(usuario: String, password: String): void
+    + enviarNotificacion(mensaje: String): void
+  }
 }
 
 AdministrativoController --> AdministrativoService
@@ -88,11 +345,6 @@ PostgresEstudianteOperacionRepository ..|> EstudianteOperacionRepository
 PostgresProfesorOperacionRepository ..|> ProfesorOperacionRepository
 PostgresCorreoRegistroRepository ..|> CorreoRegistroRepository
 
-DatabaseSchemaInitializer ..> PostgresAdministrativoOperacionRepository
-DatabaseSchemaInitializer ..> PostgresEstudianteOperacionRepository
-DatabaseSchemaInitializer ..> PostgresProfesorOperacionRepository
-DatabaseSchemaInitializer ..> PostgresCorreoRegistroRepository
-
 AdministrativoService ..> Administrativo
 EstudianteService ..> Estudiante
 ProfesorService ..> Profesor
@@ -115,7 +367,7 @@ Profesor ..|> Notificable
 
 ## Lectura rápida
 
-- La API entra por controller, viaja por service y persiste en repository.
-- Los DTOs encapsulan los contratos de entrada/salida sin exponer el modelo interno.
-- El modelo mantiene POO con herencia múltiple por interfaces (`Aprobador`, `Notificable`, `Autenticable`, `Evaluador`).
-- `DatabaseSchemaInitializer` crea tablas al arranque si no existen.
+- La API entra por `controller`, pasa por `service` y persiste en `repository`.
+- Los `dto` son `record`, por eso exponen accesores y no setters.
+- El `model` aplica herencia múltiple por interfaces y encapsula estado con getters/setters.
+- `DatabaseSchemaInitializer` crea tablas al arrancar con `CREATE TABLE IF NOT EXISTS`.
